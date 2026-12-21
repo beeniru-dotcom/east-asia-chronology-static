@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동양 4국 연대·음양력 변환기 · 정적 웹 패키지</title>
+  <meta name="description" content="한국·중국·일본·베트남 역대왕조 대조, 음력·양력·24절기 변환, 고갑자·삼통력, 서양·세계 역법(율리우스력·이슬람력·히브리력)을 HTML, CSS, JS, JSON, Fetch로 구동하는 정적 웹앱" />
+  <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="./img/emblem.svg" alt="동양 4국 연대·음양력 변환기" class="brand-logo" width="28" height="28" />
+        <span class="brand-title">동양 4국 연대·음양력 변환기</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-open-extras" class="btn btn-outline btn-sm" aria-haspopup="dialog" aria-controls="extras-modal">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="21" y1="4" x2="14" y2="4"></line>
+            <line x1="10" y1="4" x2="3" y2="4"></line>
+            <line x1="21" y1="12" x2="12" y2="12"></line>
+            <line x1="8" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="20" x2="16" y2="20"></line>
+            <line x1="12" y1="20" x2="3" y2="20"></line>
+            <line x1="14" y1="2" x2="14" y2="6"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="16" y1="18" x2="16" y2="22"></line>
+          </svg>
+          <span>부가 기능</span>
+        </button>
+        <button type="button" id="theme-toggle" class="btn btn-outline btn-sm" aria-label="테마 전환">다크</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Local file:// Fetch warning banner (shown only if fetch fails) -->
+    <section id="fetch-error-banner" class="alert-banner hidden" role="alert">
+      <strong>JSON 파일을 불러올 수 없습니다 (로컬 서버 실행 필요)</strong>
+      <p>
+        브라우저 보안 정책(CORS) 때문에 <code>index.html</code>을 더블클릭(<code>file://</code>)으로 직접 열면
+        <code>fetch('./json/...')</code>가 차단됩니다. GitHub Pages에 올리거나, 로컬 폴더에서 아래 명령으로 실행해 주세요.
+      </p>
+      <div class="code-row">
+        <code>npx serve .</code>
+        <code>python3 -m http.server 8000</code>
+        <span>또는 VS Code <strong>Live Server</strong> 확장 실행</span>
+      </div>
+    </section>
+
+    <!-- Fixed Top Search & Year Controls -->
+    <section class="card controls-card" aria-label="연도 및 왕조 검색">
+      <div class="controls-top">
+        <div class="year-stepper-group">
+          <div class="unit-toggle" role="group" aria-label="연도 기년 기준">
+            <button type="button" class="unit-btn active" data-unit="ad">서기</button>
+            <button type="button" class="unit-btn" data-unit="dangi">단기</button>
+            <button type="button" class="unit-btn" data-unit="bulgi">불기</button>
+          </div>
+
+          <button type="button" id="btn-era-toggle" class="btn btn-outline btn-sm era-single-btn" aria-label="기원전/서기 전환">AD</button>
+
+          <div class="stepper-cluster">
+            <button type="button" id="btn-step-prev" class="btn btn-outline btn-sm" data-step="-1">‹ -1 년</button>
+            <div class="year-input-wrap">
+              <input
+                type="number"
+                id="year-input"
+                class="year-input"
+                min="1"
+                max="5000"
+                value="1868"
+                aria-label="연도 입력"
+              />
+              <span class="year-input-unit">년</span>
+            </div>
+            <button type="button" id="btn-step-next" class="btn btn-outline btn-sm" data-step="1">+1 년 ›</button>
+          </div>
+
+          <button type="button" id="btn-jump-today" class="btn btn-accent-soft btn-sm" title="오늘 날짜로 이동 및 음력 변환">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>오늘</span>
+          </button>
+        </div>
+
+        <div class="search-and-ganji">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="unified-search"
+              class="search-input has-icon"
+              placeholder="왕조·연호·간지·고갑자·연도 검색 (조선, 강희, 임진, 저옹집서...)"
+              autocomplete="off"
+            />
+            <div id="autocomplete-list" class="autocomplete-list hidden" role="listbox" aria-label="검색 자동완성"></div>
+          </div>
+
+          <select id="ganji-select" class="select-input ganji-select" aria-label="60갑자 선택"></select>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <div class="ganji-ribbon-group">
+          <span id="ganji-ribbon-label" class="ribbon-label">무진년(戊辰)</span>
+          <button type="button" id="btn-ganji-prev60" class="btn btn-outline btn-xs round-btn" title="60년 전">‹</button>
+          <div id="ganji-year-ribbon" class="ganji-year-ribbon" aria-label="같은 간지 연도 바로가기"></div>
+          <button type="button" id="btn-ganji-next60" class="btn btn-outline btn-xs round-btn" title="60년 후">›</button>
+        </div>
+
+        <div class="quick-tool-buttons">
+          <button type="button" id="btn-quick-archaic" class="btn btn-accent-outline btn-sm">
+            <span>고갑자·삼통력</span>
+          </button>
+          <button type="button" id="btn-quick-western" class="btn btn-outline btn-sm">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>서양·세계 역법</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Summary Strip -->
+    <section class="hero-strip" aria-label="선택 연도 요약">
+      <div class="hero-left">
+        <h1 class="hero-year-line">
+          <span id="hero-year-text">서기 1868년</span>
+          <span class="hero-dot">·</span>
+          <span id="hero-ganji-text" class="hero-ganji">무진년(戊辰)</span>
+        </h1>
+      </div>
+      <div class="hero-right">
+        <span id="hero-eras-text" class="hero-eras">단기 4201년 · 불기 2412년</span>
+        <button type="button" id="btn-reset-panel-order" class="btn btn-outline btn-xs hidden" title="패널 순서를 기본값으로 되돌립니다">
+          ↺ 기본 순서
+        </button>
+      </div>
+    </section>
+
+    <!-- Reorderable Main Panels Stack -->
+    <div id="reorderable-panels" class="panels-stack">
+      <!-- PANEL 1 (Default 01): 음력 ↔ 양력 변환 + 24절기 -->
+      <section class="panel-wrapper" data-panel-id="lunar" aria-labelledby="heading-lunar">
+        <div class="panel-reorder-bar" draggable="true" title="드래그하거나 위/아래 버튼으로 순서를 변경할 수 있습니다">
+          <div class="panel-reorder-left">
+            <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+            <span class="panel-index-badge">01</span>
+            <span class="panel-reorder-title">음력 ↔ 양력 변환</span>
+          </div>
+          <div class="panel-reorder-actions">
+            <button type="button" class="btn-icon-sq panel-move-up" aria-label="위로 이동" title="위로 이동">↑</button>
+            <button type="button" class="btn-icon-sq panel-move-down" aria-label="아래로 이동" title="아래로 이동">↓</button>
+          </div>
+        </div>
+
+        <div class="card lunar-card">
+          <div class="card-header lunar-header">
+            <div class="lunar-title-block">
+              <h2 id="heading-lunar" class="card-title">음력(農曆) · 24절기 변환</h2>
+              <span class="header-meta">양력 ↔ 음력 · 二十四節氣 · 한·중 농사력 (서기 1000~2050년)</span>
+            </div>
+            <div class="lunar-header-controls">
+              <div class="unit-toggle" role="group" aria-label="변환 방향">
+                <button type="button" id="btn-lunar-s2l" class="unit-btn active">양력 → 음력</button>
+                <button type="button" id="btn-lunar-l2s" class="unit-btn">음력 → 양력</button>
+              </div>
+              <button type="button" id="btn-lunar-today" class="btn btn-outline btn-sm">오늘</button>
+            </div>
+          </div>
+
+          <!-- Out-of-range notice (shown when top chronology year is outside 1000..2050) -->
+          <div id="lunar-out-of-range" class="lunar-oor hidden">
+            <p id="lunar-oor-text">선택하신 연도는 정밀 음양력 변환 지원 범위(서기 1000~2050년) 밖입니다.</p>
+            <button type="button" id="btn-lunar-open-manual" class="btn btn-outline btn-sm">변환기 직접 열기</button>
+          </div>
+
+          <div id="lunar-body" class="lunar-body">
+            <div class="lunar-grid">
+              <!-- Input Panel -->
+              <div class="lunar-box input-box">
+                <div class="lunar-input-row">
+                  <span id="lunar-input-kind-label" class="lunar-kind-label">양력</span>
+                  <div class="year-input-wrap compact">
+                    <input
+                      type="number"
+                      id="lunar-year-input"
+                      class="year-input compact"
+                      min="1000"
+                      max="2050"
+                      value="1868"
+                      aria-label="음양력 변환 연도"
+                    />
+                    <span class="year-input-unit">년</span>
+                  </div>
+                  <select id="lunar-month-select" class="select-input" aria-label="월 선택"></select>
+                  <select id="lunar-day-select" class="select-input" aria-label="일 선택"></select>
+                </div>
+
+                <div id="lunar-leap-row" class="lunar-leap-row hidden">
+                  <label class="leap-checkbox-label">
+                    <input type="checkbox" id="lunar-leap-checkbox" />
+                    <span id="lunar-leap-label">윤달</span>
+                  </label>
+                  <span id="lunar-leap-hint" class="lunar-leap-hint"></span>
+                </div>
+              </div>
+
+              <!-- Result Panel -->
+              <div class="lunar-box result-box">
+                <div class="lunar-result-head">
+                  <span id="lunar-result-caption" class="lunar-result-caption">변환된 음력(農曆) 날짜</span>
+                  <span id="lunar-term-chip" class="lunar-term-chip"></span>
+                </div>
+                <div id="lunar-result-main" class="lunar-result-main">불러오는 중...</div>
+                <div id="lunar-result-meta1" class="lunar-result-meta"></div>
+                <div id="lunar-result-meta2" class="lunar-result-meta subtle"></div>
+                <div id="lunar-special-badge" class="lunar-special-badge hidden"></div>
+              </div>
+            </div>
+
+            <!-- Collapsible 1: Current Solar Term Farming & Climate Guidance -->
+            <details class="sub-accordion" id="lunar-guidance-accordion">
+              <summary class="sub-accordion-summary">
+                <span id="lunar-guidance-title">현재 절기 기후 · 한·중 전통 농사 해설</span>
+                <span class="header-meta">펼치기</span>
+              </summary>
+              <div id="lunar-guidance-body" class="sub-accordion-body"></div>
+            </details>
+
+            <!-- Collapsible 2: Full Year 24 Solar Terms & Hansik/Sambok Almanac -->
+            <details class="sub-accordion" id="lunar-almanac-accordion">
+              <summary class="sub-accordion-summary">
+                <span id="lunar-almanac-title">해당 연도 24절기 · 한식·삼복 일람</span>
+                <span class="header-meta">펼치기</span>
+              </summary>
+              <div class="sub-accordion-body">
+                <div class="almanac-tabs" role="tablist" aria-label="절기 계절 필터">
+                  <button type="button" class="almanac-tab active" data-almanac-tab="all">전체 24절기</button>
+                  <button type="button" class="almanac-tab" data-almanac-tab="spring">봄(春)</button>
+                  <button type="button" class="almanac-tab" data-almanac-tab="summer">여름(夏)</button>
+                  <button type="button" class="almanac-tab" data-almanac-tab="autumn">가을(秋)</button>
+                  <button type="button" class="almanac-tab" data-almanac-tab="winter">겨울(冬)</button>
+                  <button type="button" class="almanac-tab" data-almanac-tab="special">한식·삼복</button>
+                </div>
+                <div id="lunar-almanac-grid" class="almanac-grid"></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2 (Default 02): 고갑자 · 삼통력 -->
+      <section class="panel-wrapper" data-panel-id="archaic" id="panel-archaic-anchor" aria-labelledby="heading-archaic">
+        <div class="panel-reorder-bar" draggable="true" title="드래그하거나 위/아래 버튼으로 순서를 변경할 수 있습니다">
+          <div class="panel-reorder-left">
+            <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+            <span class="panel-index-badge">02</span>
+            <span class="panel-reorder-title">고갑자 · 삼통력 (태세기년법)</span>
+          </div>
+          <div class="panel-reorder-actions">
+            <button type="button" class="btn-icon-sq panel-move-up" aria-label="위로 이동" title="위로 이동">↑</button>
+            <button type="button" class="btn-icon-sq panel-move-down" aria-label="아래로 이동" title="아래로 이동">↓</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="heading-archaic" class="card-title">고갑자(세양·세음) · 삼통력(태세기년법)</h2>
+            <span id="santong-badge" class="header-meta">초진(BC 104) 기준 판별</span>
+          </div>
+          <div id="archaic-panel" class="archaic-grid"></div>
+
+          <!-- Post-Epoch Expression Calculator inside Archaic Card -->
+          <details class="sub-accordion top-spaced" id="post-epoch-accordion">
+            <summary class="sub-accordion-summary">
+              <span>사료 기원후 연대 환산기 (崇禎紀元後再己巳 · 開國五百四年 등)</span>
+              <span class="header-meta">펼치기</span>
+            </summary>
+            <div class="sub-accordion-body">
+              <div class="post-epoch-controls">
+                <input
+                  type="text"
+                  id="post-epoch-input"
+                  class="search-input"
+                  value="崇禎紀元後再己巳"
+                  placeholder="예: 崇禎紀元後再己巳, 崇禎紀元後四癸丑, 숭정기원후3병진, 開國五百四年"
+                />
+                <button type="button" id="btn-post-epoch-parse" class="btn btn-primary btn-sm">환산</button>
+              </div>
+              <div class="preset-row compact">
+                <button type="button" class="preset-btn epoch-sample" data-expr="崇禎紀元後再己巳">崇禎紀元後再己巳 (1689)</button>
+                <button type="button" class="preset-btn epoch-sample" data-expr="崇禎紀元後三壬辰">崇禎紀元後三壬辰 (1772)</button>
+                <button type="button" class="preset-btn epoch-sample" data-expr="崇禎紀元後四癸丑">崇禎紀元後四癸丑 (1853)</button>
+                <button type="button" class="preset-btn epoch-sample" data-expr="開國504年">開國504年 (1895)</button>
+              </div>
+              <div id="post-epoch-result" class="epoch-result"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- PANEL 3 (Default 03): 한·중·일·베 왕조 즉위 현황 -->
+      <section class="panel-wrapper" data-panel-id="dynasties" aria-labelledby="heading-dynasties">
+        <div class="panel-reorder-bar" draggable="true" title="드래그하거나 위/아래 버튼으로 순서를 변경할 수 있습니다">
+          <div class="panel-reorder-left">
+            <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+            <span class="panel-index-badge">03</span>
+            <span class="panel-reorder-title">한·중·일·베 왕조 즉위 현황</span>
+          </div>
+          <div class="panel-reorder-actions">
+            <button type="button" class="btn-icon-sq panel-move-up" aria-label="위로 이동" title="위로 이동">↑</button>
+            <button type="button" class="btn-icon-sq panel-move-down" aria-label="아래로 이동" title="아래로 이동">↓</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="heading-dynasties" class="card-title">동양 4개국 역대왕조 대조표</h2>
+            <span id="dynasty-summary-badge" class="header-meta">불러오는 중...</span>
+          </div>
+          <div id="dynasty-table-container" class="table-wrap">
+            <div class="empty-cell">JSON 데이터를 불러오는 중입니다...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Built-in JSON Dataset Explorer (Collapsible) -->
+    <details class="card accordion-card" id="json-explorer">
+      <summary class="accordion-summary">
+        <span class="card-title">내장 JSON 데이터셋 (Fetch 연동 파일 목록)</span>
+        <span id="manifest-meta" class="header-meta">json/manifest.json</span>
+      </summary>
+      <div class="accordion-body">
+        <div id="json-file-list" class="json-grid"></div>
+        <pre id="json-preview" class="json-preview hidden"></pre>
+      </div>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>동양 4국 연대·음양력 변환기 정적 패키지 · HTML + CSS + JS + JSON + Fetch</span>
+      <span id="footer-stats"></span>
+    </div>
+  </footer>
+
+  <!-- Extras Modal / Drawer (부가 기능 · 서양·세계 역법 포함) -->
+  <div id="extras-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="부가 기능: 세기 연표, 역사 브리핑, 서양·세계 역법 및 사료 메모">
+    <div class="modal-panel" id="extras-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 class="modal-title">부가 기능 · 연표 · 브리핑 · 역법</h2>
+          <p id="extras-ref-subtitle" class="modal-subtitle">기준: 서기 1868년 · 무진년(戊辰)</p>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" id="btn-bookmark-year" class="btn btn-outline btn-sm">저장</button>
+          <button type="button" id="btn-close-extras" class="btn btn-outline btn-sm" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-tabs-bar" role="tablist" aria-label="부가 기능 탭">
+        <div class="modal-tabs">
+          <button type="button" role="tab" class="modal-tab active" data-extras-tab="timeline" aria-selected="true">세기 연표·사건</button>
+          <button type="button" role="tab" class="modal-tab" data-extras-tab="briefing" aria-selected="false">역사 브리핑</button>
+          <button type="button" role="tab" class="modal-tab" data-extras-tab="western" aria-selected="false">서양·세계 역법</button>
+          <button type="button" role="tab" class="modal-tab" data-extras-tab="notes" aria-selected="false" id="tab-notes-label">사료 메모 (0)</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: 세기 연표·사건 -->
+        <section id="extras-pane-timeline" class="extras-pane">
+          <div class="subcard">
+            <div class="subcard-head">
+              <div>
+                <h3 class="subcard-title" id="timeline-range-title">동양 4국 세기 연표</h3>
+                <p class="subcard-desc">왕조 막대 또는 눈금을 클릭하면 해당 연도로 바로 이동합니다.</p>
+              </div>
+              <div class="step-buttons">
+                <button type="button" id="btn-tl-prev" class="btn btn-outline btn-xs">◀ -100년</button>
+                <button type="button" id="btn-tl-current" class="btn btn-outline btn-xs">현재 세기</button>
+                <button type="button" id="btn-tl-next" class="btn btn-outline btn-xs">+100년 ▶</button>
+              </div>
+            </div>
+            <div id="timeline-chart-container" class="timeline-chart"></div>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-head">
+              <div>
+                <h3 class="subcard-title" id="extras-events-title">동서양 주요 역사 사건</h3>
+                <p class="subcard-desc" id="extras-events-desc">내장 핵심 역사 연표 (한국사 · 동양사 · 서양사)</p>
+              </div>
+            </div>
+            <div id="extras-events-grid" class="events-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: 역사 브리핑 -->
+        <section id="extras-pane-briefing" class="extras-pane hidden">
+          <div class="subcard">
+            <div class="subcard-head">
+              <div>
+                <h3 class="subcard-title">연도 · 왕조 · 사건 통합 역사 브리핑</h3>
+                <p class="subcard-desc">내장된 4개국 왕조 및 사건 JSON 데이터를 키워드로 검색해 시대 브리핑을 정리합니다.</p>
+              </div>
+              <button type="button" id="btn-briefing-current" class="btn btn-primary btn-xs">현재 연도 브리핑</button>
+            </div>
+            <div class="post-epoch-controls">
+              <input
+                type="search"
+                id="briefing-search-input"
+                class="search-input"
+                placeholder="예: 1868, 임진왜란, 세종, 강희, 메이지, 훈민정음, 갑오개혁"
+              />
+              <button type="button" id="btn-briefing-search" class="btn btn-primary btn-sm">조회</button>
+            </div>
+            <div class="preset-row compact">
+              <button type="button" class="preset-btn briefing-sample" data-bq="1868">1868 메이지 유신</button>
+              <button type="button" class="preset-btn briefing-sample" data-bq="1712">1712 정계비</button>
+              <button type="button" class="preset-btn briefing-sample" data-bq="임진왜란">임진왜란</button>
+              <button type="button" class="preset-btn briefing-sample" data-bq="훈민정음">훈민정음</button>
+              <button type="button" class="preset-btn briefing-sample" data-bq="태초력">태초력</button>
+            </div>
+            <div id="briefing-results" class="briefing-results"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: 서양·세계 역법 -->
+        <section id="extras-pane-western" class="extras-pane hidden">
+          <div class="subcard">
+            <div class="western-date-bar">
+              <span id="western-date-caption" class="western-caption">정밀 환산 기준일</span>
+              <div class="western-selects">
+                <select id="western-month-select" class="select-input" aria-label="월 선택"></select>
+                <select id="western-day-select" class="select-input" aria-label="일 선택"></select>
+                <button type="button" id="btn-western-today" class="btn btn-outline btn-xs">오늘</button>
+              </div>
+            </div>
+
+            <dl id="western-dl" class="western-dl"></dl>
+
+            <div class="reverse-section">
+              <div class="reverse-bar">
+                <span class="reverse-label">연호·군주 역검색</span>
+                <div class="era-toggle" role="group" aria-label="역검색 대상">
+                  <button type="button" id="btn-rev-japan" class="era-btn active">일본 연호</button>
+                  <button type="button" id="btn-rev-eastasia" class="era-btn">4개국 왕·연호</button>
+                </div>
+                <input
+                  type="search"
+                  id="reverse-lookup-input"
+                  class="search-input"
+                  placeholder="예: 쇼토쿠 2, 다이쇼 8, 레이와 8"
+                />
+              </div>
+              <div id="reverse-lookup-results" class="preset-row compact"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 사료 메모 -->
+        <section id="extras-pane-notes" class="extras-pane hidden">
+          <div class="subcard">
+            <div class="subcard-head">
+              <div>
+                <h3 class="subcard-title">새 사료 메모 기록</h3>
+                <p class="subcard-desc">브라우저 localStorage에 안전하게 저장됩니다.</p>
+              </div>
+              <button type="button" id="btn-notes-export" class="btn btn-outline btn-xs">메모 JSON 백업</button>
+            </div>
+
+            <form id="note-form" class="note-form">
+              <div class="note-form-row">
+                <input type="text" id="note-title-input" class="search-input" placeholder="제목 (예: 1868년 무진년 한·중·일·베 대조)" required />
+                <select id="note-category-select" class="select-input" aria-label="분류">
+                  <option value="왕조실록">왕조실록</option>
+                  <option value="금석문·고문서">금석문·고문서</option>
+                  <option value="족보·가계">족보·가계</option>
+                  <option value="세계사">세계사</option>
+                </select>
+              </div>
+              <div class="note-form-row compact-row">
+                <select id="note-era-select" class="select-input" aria-label="기원">
+                  <option value="AD">AD (서기)</option>
+                  <option value="BC">BC (기원전)</option>
+                </select>
+                <input type="number" id="note-year-input" class="year-input" min="1" max="2500" value="1868" aria-label="메모 연도" />
+                <button type="button" id="btn-note-fill-current" class="btn btn-outline btn-xs">현재 연도 채우기</button>
+              </div>
+              <textarea id="note-content-input" class="note-textarea" rows="3" placeholder="사료 원문, 연호 고증 메모, 참고 문헌 등을 기록하세요." required></textarea>
+              <div class="note-form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">사료 메모 저장</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3 class="subcard-title">저장된 사료 메모</h3>
+              <input type="search" id="notes-filter-input" class="search-input notes-filter" placeholder="메모 검색..." />
+            </div>
+            <div id="notes-list" class="notes-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/korean-lunar-calendar.min.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <rect x="2" y="2" width="44" height="44" rx="10" fill="#9B2C2C"/>
+  <circle cx="24" cy="24" r="16" fill="none" stroke="#FAF9F6" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="24" y="30" text-anchor="middle" font-family="serif" font-size="20" font-weight="700" fill="#FAF9F6">紀</text>
+</svg>

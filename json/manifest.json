@@ -1,0 +1,49 @@
+{
+  "name": "동양 4국 연대·음양력 변환기 정적 패키지",
+  "version": "2.0.0",
+  "generatedAt": "2026-12-21T05:38:59.110Z",
+  "entryHtml": "index.html",
+  "assetsDir": "img/",
+  "files": [
+    {
+      "path": "json/sexagenary.json",
+      "description": "10천간 · 12지지 · 60갑자 · 고갑자(세양·세음) · 납음오행",
+      "countLabel": "60갑자"
+    },
+    {
+      "path": "json/korea-dynasties.json",
+      "description": "한국 역대 왕조 · 군주 · 연호",
+      "countLabel": "154건"
+    },
+    {
+      "path": "json/china-dynasties.json",
+      "description": "중국 역대 왕조 · 군주 · 연호",
+      "countLabel": "69건"
+    },
+    {
+      "path": "json/japan-dynasties.json",
+      "description": "일본 역대 천황 · 연호 · 막부(쇼군)",
+      "countLabel": "천황 61건 · 막부 20건"
+    },
+    {
+      "path": "json/vietnam-dynasties.json",
+      "description": "베트남 역대 왕조 · 군주 · 연호",
+      "countLabel": "38건"
+    },
+    {
+      "path": "json/historical-events.json",
+      "description": "한국사 · 동양사 · 서양사 연도별 사건 및 시대 배경",
+      "countLabel": "정밀 연도 31개"
+    },
+    {
+      "path": "json/post-epoch-anchors.json",
+      "description": "숭정기원후 · 개국 · 홍무 · 만력 · 영력 기원후 기년 기준표",
+      "countLabel": "5개 기원"
+    },
+    {
+      "path": "json/solar-terms.json",
+      "description": "24절기 천문 황경 · 72후 · 한·중 전통 농사 해설",
+      "countLabel": "24절기"
+    }
+  ]
+}

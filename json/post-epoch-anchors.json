@@ -1,0 +1,78 @@
+[
+  {
+    "id": "chongzhen",
+    "nameKo": "숭정기원후",
+    "nameHanja": "崇禎紀元後",
+    "epochStartYear": 1628,
+    "epochGanjiKo": "무진",
+    "epochGanjiHanja": "戊辰",
+    "aliases": [
+      "崇禎紀元後",
+      "崇禎後",
+      "崇禎",
+      "숭정기원후",
+      "숭정후"
+    ],
+    "note": "명 의종 숭정 원년(1628년, 무진년)을 기점으로 간지 주갑(周甲, 60년 주기)을 세는 조선 후기 사료 기년법입니다. 예: 崇禎紀元後再己巳 = 1628년 이후 두 번째 기사년(1689년)."
+  },
+  {
+    "id": "gaeguk",
+    "nameKo": "조선 개국기원",
+    "nameHanja": "開國紀元",
+    "epochStartYear": 1392,
+    "epochGanjiKo": "임신",
+    "epochGanjiHanja": "壬申",
+    "aliases": [
+      "開國紀元",
+      "開國",
+      "개국기원",
+      "개국"
+    ],
+    "note": "조선 태조 원년(1392년)을 개국 원년으로 계산합니다. 예: 개국 504년 = 1392 + 504 - 1 = 1895년(을미년)."
+  },
+  {
+    "id": "hongwu",
+    "nameKo": "홍무기원",
+    "nameHanja": "洪武紀元",
+    "epochStartYear": 1368,
+    "epochGanjiKo": "무신",
+    "epochGanjiHanja": "戊申",
+    "aliases": [
+      "洪武紀元後",
+      "洪武後",
+      "홍무기원후",
+      "홍무후"
+    ],
+    "note": "명 태조 홍무 원년(1368년, 무신년)을 기점으로 삼는 기년 표기입니다."
+  },
+  {
+    "id": "wanli",
+    "nameKo": "만력기원후",
+    "nameHanja": "萬曆紀元後",
+    "epochStartYear": 1573,
+    "epochGanjiKo": "계유",
+    "epochGanjiHanja": "癸酉",
+    "aliases": [
+      "萬曆紀元後",
+      "萬曆後",
+      "만력기원후",
+      "만력후"
+    ],
+    "note": "명 신종 만력 원년(1573년, 계유년)을 기점으로 삼는 기년 표기입니다."
+  },
+  {
+    "id": "yongli",
+    "nameKo": "영력기원후",
+    "nameHanja": "永曆紀元後",
+    "epochStartYear": 1647,
+    "epochGanjiKo": "정해",
+    "epochGanjiHanja": "丁亥",
+    "aliases": [
+      "永曆紀元後",
+      "永曆後",
+      "영력기원후",
+      "영력후"
+    ],
+    "note": "남명 영력 원년(1647년, 정해년)을 기점으로 삼는 기년 표기입니다."
+  }
+]
